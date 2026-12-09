@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101827">
+<title>Sarah e Elias — Novo Mundo RPG</title>
+<style>
+:root{--gold:#ffd477;--panel:#101d30ee;--line:#8ea6c477}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101827;color:#fff;font-family:system-ui,Arial}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+button{border:1px solid #9db2ca88;border-radius:12px;background:linear-gradient(#29486a,#172b45);color:white;padding:10px 12px;font-weight:800;font-size:12px}
+button:active{transform:scale(.96)}button.gold{background:linear-gradient(#ffe7a2,#bd8534);color:#261b0b}
+#game{position:fixed;inset:0}#hud{position:fixed;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:8px 10px;font-size:11px;line-height:1.5;backdrop-filter:blur(7px)}
+#stats b,#quest b{color:var(--gold)}#quest{max-width:210px}
+#controls{position:fixed;bottom:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:end;pointer-events:none}
+#controls>*{pointer-events:auto}#pad{width:108px;height:108px;border-radius:50%;background:#142742dd;border:2px solid #a7c5e877;position:relative;touch-action:none}
+#nub{position:absolute;width:42px;height:42px;border-radius:50%;left:31px;top:31px;background:linear-gradient(#fff0b5,#c28a39);border:2px solid white}
+#buttons{display:grid;grid-template-columns:repeat(2,70px);gap:6px}#buttons button{font-size:10px;padding:9px 3px;min-height:42px}
+.hidden{display:none!important}#menu{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:14px;background:radial-gradient(ellipse at 50% 18%,#557f91,#1a3850 45%,#091525 100%)}
+#menuCard{width:min(520px,100%);padding:20px;text-align:center;border:1px solid #e7c97988;border-radius:18px;background:#0c192bef;box-shadow:0 18px 60px #0009}
+.logo{font-size:clamp(28px,7vw,48px);font-weight:1000;letter-spacing:-2px}.logo span{color:var(--gold)}.sub{letter-spacing:4px;color:#c5d8e6;font-size:11px}
+.cover{height:135px;margin:13px 0;border-radius:12px;overflow:hidden;border:1px solid #ffffff44;background:linear-gradient(#6089a1 0 40%,#edaa79 72%,#24617b 73%);position:relative}
+.cover:after{content:"";position:absolute;bottom:8px;left:40%;width:22px;height:60px;border-radius:9px 9px 3px 3px;background:linear-gradient(#30231f 0 22%,#e4b28a 22% 42%,#914d84 42% 78%,#283c5a 78%);box-shadow:40px 3px 0 -1px #31517b,-40px 5px 0 -2px #b38a46}
+.row{display:flex;gap:8px;margin:8px 0}.row button{flex:1}.desc{font-size:12px;line-height:1.5;color:#d3dfeb}.small{font-size:10px;color:#9fb2c9}
+#modal{position:fixed;inset:0;background:#020916bb;display:flex;align-items:center;justify-content:center;padding:14px}
+#modalBox{width:min(480px,100%);max-height:85vh;overflow:auto;background:#101c30;border:1px solid #9fb2c9;border-radius:15px;padding:16px}
+#modalBox h2{color:var(--gold);margin:0 0 8px}#modalBox p{font-size:13px;line-height:1.5;color:#d6e2f0}
+.item{padding:9px;margin:6px 0;background:#1c304b;border:1px solid #ffffff22;border-radius:9px;font-size:12px}.item b{color:var(--gold)}
+#toast{position:fixed;top:80px;left:50%;transform:translateX(-50%);padding:9px 14px;border-radius:20px;background:#101c30;border:1px solid var(--gold);color:white;font-size:12px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap;max-width:90vw;text-align:center}
+@media(max-width:420px){#stats{font-size:10px;padding:7px}#quest{max-width:155px;font-size:10px}#pad{width:98px;height:98px}#nub{left:28px;top:28px}}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="hud" class="hidden">
+ <div id="stats" class="panel"><b id="hero">Elias</b> · Nv <span id="lvl">1</span><br>❤️ <span id="hp">100</span> · ⚡ <span id="energy">100</span><br>💰 R$ <span id="cash">120</span> · ⭐ <span id="xp">0</span><br><span id="time">08:00</span> · Fortaleza/CE</div>
+ <div id="quest" class="panel"><b>MISSÃO ATUAL</b><br><span id="task">Encontre Sarah e conheça a Praça Central.</span></div>
+</div>
+<div id="controls" class="hidden">
+ <div id="pad"><div id="nub"></div></div>
+ <div id="buttons">
+  <button id="talk">INTERAGIR</button><button id="hit" class="gold">ATACAR</button>
+  <button id="bag">MOCHILA</button><button id="phone">CELULAR</button>
+  <button id="map">MAPA</button><button id="team">EQUIPE</button>
+  <button id="skill">HABILIDADE</button><button id="save">SALVAR</button>
+ </div>
+</div>
+<div id="toast"></div>
+<div id="menu"><div id="menuCard">
+ <div class="logo">SARAH <span>&</span> ELIAS</div><div class="sub">NOVO MUNDO RPG</div><div class="cover"></div>
+ <p class="desc">Uma aventura de amor, amizade e mistério. Explore uma Fortaleza fantástica, trabalhe, conheça aliados e investigue a corrupção que ameaça o mundo.</p>
+ <div class="row"><button id="new" class="gold">▶ NOVO JOGO</button><button id="resume">CONTINUAR</button></div>
+ <div class="row"><button id="asSarah">JOGAR COMO SARAH</button><button id="asElias">JOGAR COMO ELIAS</button></div>
+ <p class="small">Exploração · História · Companheiros · Combate · Missões · Evolução</p>
+</div></div>
+<div id="modal" class="hidden"><div id="modalBox"><h2 id="modalTitle">Menu</h2><div id="modalContent"></div><div class="row"><button id="close" class="gold">VOLTAR AO JOGO</button></div></div></div>
+<script>
+(()=> {
+'use strict';
+const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');document.querySelector('#game').append(canvas);
+let W=innerWidth,H=innerHeight,D=Math.min(devicePixelRatio||1,2);
+function resize(){W=innerWidth;H=innerHeight;canvas.width=W*D;canvas.height=H*D;canvas.style.width=W+'px';canvas.style.height=H+'px';ctx.setTransform(D,0,0,D,0,0)}addEventListener('resize',resize);resize();
+const T=48,WW=72,WH=54;
+const state={hero:'Elias',level:1,xp:0,hp:100,energy:100,cash:120,minute:480,chapter:0,jobDone:false,weapon:'Bastão simples',inventory:['Celular','Mapa de Fortaleza','Garrafa de água'],friends:[],player:{x:36*T,y:28*T},day:1,clue:0,bossDefeated:false};
+let player=state.player,enemy=null,move={x:0,y:0},keys={},last=0,clock=0,modal=false,toastTimer;
+const missions=[
+'Encontre Sarah na Praça Central e converse com ela.',
+'Conheça Bruce e Zeus. Eles serão seus companheiros.',
+'Vá até a Candeia e conclua um turno de trabalho.',
+'Converse com a guia Larissa e descubra a marca estranha.',
+'Investigue o prédio abandonado no Centro.',
+'Derrote o Guardião da Fenda.',
+'Volte à Praça e converse com Sarah sobre o que encontrou.',
+'Encontre três pistas nas ruas de Fortaleza.',
+'Prepare sua equipe e visite o portal da Praia de Iracema.',
+'Enfrente o Arauto da Corrupção.',
+'Celebre a vitória com seus amigos e prepare a próxima jornada.'
+];
+const npcs=[
+{name:'Sarah',role:'Protagonista',x:38,y:28,color:'#a94f91',gift:'Laço de confiança',desc:'Sua parceira nesta aventura.'},
+{name:'Davi',role:'Amigo aventureiro',x:40,y:28,color:'#c58b3b',gift:'Luvas de combate',desc:'Ajuda nas batalhas.'},
+{name:'Larissa',role:'Curandeira',x:32,y:28,color:'#9859a9',gift:'Kit de primeiros socorros',desc:'Pode ajudar a recuperar sua saúde.'},
+{name:'Rafael',role:'Ferreiro',x:43,y:34,color:'#478b83',gift:'Pulseira de proteção',desc:'Conhece equipamentos e melhorias.'},
+{name:'Atendente da Candeia',role:'Empregadora',x:49,y:31,color:'#477d9c',gift:'Salário de R$ 90',desc:'Oferece trabalho na cidade.'},
+{name:'Guia Antônia',role:'Pesquisadora',x:27,y:23,color:'#b66d79',gift:'Caderno de pistas',desc:'Estuda lendas e acontecimentos estranhos.'}
+];
+const companions=[
+{name:'Bruce',kind:'Cão companheiro de Elias',x:34,y:30,color:'#191919',skill:'Rastro',desc:'Fareja rastros e revela pistas escondidas.'},
+{name:'Zeus',kind:'Pinscher companheiro de Sarah',x:35,y:30,color:'#080808',skill:'Sentido espiritual',desc:'Percebe presenças e portais ocultos.'}
+];
+const districts=['Centro','Meireles','Aldeota','Benfica','Praia de Iracema','Messejana','Barra do Ceará'];
+const sites=[{x:23,y:19,name:'Prédio abandonado do Centro',boss:'Guardião da Fenda'},{x:57,y:38,name:'Terreno das sombras',boss:'Arauto da Corrupção'},{x:9,y:13,name:'Ruínas da Barra',boss:'Sentinela Antiga'}];
+function hash(x,y){let n=Math.sin(x*127.1+y*311.7)*43758.5453;return n-Math.floor(n)}
+function type(x,y){if(x<0||y<0||x>=WW||y>=WH)return'water';if(y<5)return'sea';if(y<9)return'sand';if(x%14===0||y%13===0)return'road';if(x>=32&&x<=40&&y>=24&&y<=32)return'plaza';if((x<10&&y>39)||(x>62&&y<15))return'park';if(hash(x,y)>.43)return'building';return'grass'}
+function tile(x,y){let px=x*T-camX,py=y*T-camY,t=type(x,y),colors={sea:'#287eaa',sand:'#e5cb91',road:'#53575b',plaza:'#c6b48e',park:'#397c4b',building:'#719b61',grass:'#719b61',water:'#287eaa'};ctx.fillStyle=colors[t];ctx.fillRect(px,py,T+1,T+1);
+if(t==='road'){ctx.fillStyle='#e4d5a3';if(x%14===0)ctx.fillRect(px+22,py+5,3,10);else ctx.fillRect(px+5,py+22,10,3)}
+if(t==='plaza'){ctx.fillStyle='#ad9b7d';ctx.fillRect(px+5,py+5,38,38);ctx.fillStyle='#729a98';ctx.fillRect(px+17,py+17,14,14)}
+if(t==='building'&&hash(x,y)>.48){ctx.fillStyle=hash(x+3,y)>.5?'#d8b88d':'#c8d0ce';ctx.fillRect(px+5,py+7,38,34);ctx.fillStyle='#805a45';ctx.fillRect(px+3,py+5,42,7);ctx.fillStyle='#6da7b4';ctx.fillRect(px+10,py+18,8,9);ctx.fillRect(px+29,py+18,8,9);ctx.fillStyle='#76543d';ctx.fillRect(px+21,py+28,7,13)}
+if(t==='park'&&hash(x,y)>.55){ctx.fillStyle='#765137';ctx.fillRect(px+22,py+22,5,17);ctx.fillStyle='#1f653e';ctx.beginPath();ctx.arc(px+24,py+18,14,0,7);ctx.fill()}}
+let camX=0,camY=0;
+function person(x,y,color,name,main=false,dog=false){let sx=x*T+T/2-camX,sy=y*T+T/2-camY;if(sx<-30||sy<-30||sx>W+30||sy>H+30)return;ctx.fillStyle='#0006';ctx.beginPath();ctx.ellipse(sx,sy+13,12,5,0,0,7);ctx.fill();if(dog){ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(sx,sy,13,8,0,0,7);ctx.fill();ctx.beginPath();ctx.arc(sx+9,sy-5,6,0,7);ctx.fill();ctx.fillRect(sx-8,sy+4,3,8);ctx.fillRect(sx+5,sy+4,3,8)}else{ctx.fillStyle=color;ctx.fillRect(sx-9,sy-4,18,21);ctx.fillStyle='#e6b68e';ctx.beginPath();ctx.arc(sx,sy-12,9,0,7);ctx.fill();ctx.fillStyle='#33251f';ctx.fillRect(sx-9,sy-21,18,7)}
+if(name){ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText(name,sx,sy-28)}if(main){ctx.strokeStyle='#ffdf75';ctx.lineWidth=2;ctx.strokeRect(sx-12,sy-25,24,46)}}
+function draw(){ctx.clearRect(0,0,W,H);camX=Math.max(0,Math.min(WW*T-W,player.x-W/2));camY=Math.max(0,Math.min(WH*T-H,player.y-H/2));let x0=Math.floor(camX/T),y0=Math.floor(camY/T),x1=Math.ceil((camX+W)/T),y1=Math.ceil((camY+H)/T);for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)tile(x,y);
+ctx.textAlign='center';ctx.font='bold 12px system-ui';ctx.fillStyle='#fff4c6';ctx.shadowColor='#000';ctx.shadowBlur=4;[['PRAÇA CENTRAL',36,24],['PRAIA DE IRACEMA',36,9],['CANDEIA · EMPREGOS',49,29]].forEach(a=>ctx.fillText(a[0],a[1]*T-camX,a[2]*T-camY));ctx.shadowBlur=0;
+npcs.forEach(n=>{if(n.name==='Sarah'&&state.hero==='Sarah')return;person(n.x,n.y,n.color,n.name)});
+companions.forEach((c,i)=>{if(state.friends.includes(c.name)){let dx=Math.sin(performance.now()/650+i)*.5,dy=Math.cos(performance.now()/650+i)*.5;person(player.x/T-1+i+dx,player.y/T+1+dy,c.color,c.name,false,true)}});
+if(enemy)person(enemy.x,enemy.y,'#6d2b91',enemy.name);person(player.x/T,player.y/T,state.hero==='Sarah'?'#a94f91':'#315d9b',state.hero,true);
+if(state.minute<360||state.minute>1080){ctx.fillStyle='#101b4b66';ctx.fillRect(0,0,W,H)}requestAnimationFrame(draw)}
+function toast(s){let e=document.querySelector('#toast');e.textContent=s;e.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.style.opacity=0,2300)}
+function update(){for(let [id,val] of Object.entries({hero:state.hero,lvl:state.level,hp:state.hp,energy:state.energy,cash:state.cash,xp:state.xp,time:String(Math.floor(state.minute/60)%24).padStart(2,'0')+':'+String(state.minute%60).padStart(2,'0')}))document.querySelector('#'+id).textContent=val;document.querySelector('#task').textContent=missions[Math.min(state.chapter,missions.length-1)]}
+function save(silent=false){state.player=player;localStorage.setItem('sarahEliasNovoMundoSave',JSON.stringify(state));if(!silent)toast('Progresso salvo neste aparelho!')}
+function load(){try{let s=JSON.parse(localStorage.getItem('sarahEliasNovoMundoSave'));if(!s)return false;Object.assign(state,s);player=state.player;update();return true}catch(e){return false}}
+function start(hero,cont){state.hero=hero;if(cont){if(!load())toast('Não há jogo salvo. Uma nova aventura vai começar.')}else{Object.assign(state,{level:1,xp:0,hp:100,energy:100,cash:120,minute:480,chapter:0,jobDone:false,weapon:'Bastão simples',inventory:['Celular','Mapa de Fortaleza','Garrafa de água'],friends:[],day:1,clue:0,bossDefeated:false,player:{x:36*T,y:28*T}});player=state.player}
+document.querySelector('#menu').classList.add('hidden');document.querySelector('#hud').classList.remove('hidden');document.querySelector('#controls').classList.remove('hidden');update();toast('Bem-vindo a Fortaleza, '+state.hero+'!')}
+document.querySelector('#new').onclick=()=>start(state.hero,false);document.querySelector('#resume').onclick=()=>start(state.hero,true);document.querySelector('#asSarah').onclick=()=>start('Sarah',false);document.querySelector('#asElias').onclick=()=>start('Elias',false);
+function open(title,html){modal=true;document.querySelector('#modalTitle').textContent=title;document.querySelector('#modalContent').innerHTML=html;document.querySelector('#modal').classList.remove('hidden')}
+function close(){modal=false;document.querySelector('#modal').classList.add('hidden')}document.querySelector('#close').onclick=close;
+function near(x,y,r=3){return Math.hypot(player.x/T-x,player.y/T-y)<r}
+function gainXP(n){state.xp+=n;while(state.xp>=100){state.xp-=100;state.level++;state.hp=Math.min(100,state.hp+15);state.energy=Math.min(100,state.energy+15);toast('Você alcançou o nível '+state.level+'!')}update()}
+function advance(n=1){state.chapter=Math.min(missions.length-1,Math.max(state.chapter,n));update();save(true)}
+function interact(){
+if(near(49,31,4)){if(state.jobDone)toast('Você já trabalhou hoje. Volte amanhã!');else if(state.energy<20)toast('Descanse antes do trabalho.');else{state.jobDone=true;state.cash+=90;state.energy-=20;state.minute=(state.minute+240)%1440;gainXP(30);advance(3);toast('Turno concluído! +R$ 90 e +30 XP')}return}
+if(near(38,28,3)&&state.hero==='Elias'&&state.chapter===0){advance(1);toast('Sarah: "Vamos descobrir o que está acontecendo nesta cidade."');return}
+let dog=companions.find(c=>near(c.x,c.y,3));if(dog&&!state.friends.includes(dog.name)){state.friends.push(dog.name);state.inventory.push('Companheiro: '+dog.name);gainXP(15);advance(2);open('Novo companheiro!',`<p><b>${dog.name} — ${dog.kind}</b></p><p>${dog.desc}</p><p>Habilidade especial: <b>${dog.skill}</b>.</p>`);return}
+let f=npcs.find(n=>n.name!=='Sarah'&&near(n.x,n.y,3));if(f){if(f.name==='Atendente da Candeia'){toast('Aproxime-se do balcão da Candeia para trabalhar.');return}if(!state.friends.includes(f.name)){state.friends.push(f.name);state.inventory.push(f.gift);gainXP(20);open('Novo aliado!',`<p><b>${f.name} — ${f.role}</b></p><p>${f.desc}</p><div class="item">Você recebeu: <b>${f.gift}</b></div>`);save(true)}else toast(f.name+': "Conte comigo!"');return}
+if(near(36,9,5)){advance(Math.max(state.chapter,8));toast('A brisa do mar revela uma energia estranha.');return}
+let site=sites.find(s=>near(s.x,s.y,4));if(site){if(!enemy){enemy={x:site.x,y:site.y,hp:site.boss==='Arauto da Corrupção'?110:65,name:site.boss};toast(site.boss+' apareceu!')}else toast('A criatura está perto. Use ATACAR!');return}
+toast('Explore a cidade, converse com moradores e procure os pontos marcados.')}
+document.querySelector('#talk').onclick=interact;
+document.querySelector('#hit').onclick=()=>{if(enemy&&near(enemy.x,enemy.y,4)){let bonus=state.friends.includes('Bruce')?12:0;bonus+=state.friends.includes('Zeus')?8:0;enemy.hp-=25+state.level*3+bonus;if(enemy.hp<=0){let defeated=enemy.name;enemy=null;state.cash+=45;gainXP(55);state.hp=Math.min(100,state.hp+12);state.bossDefeated=true;advance(Math.max(state.chapter,6));toast(defeated+' derrotado! +55 XP e R$ 45');}else{state.hp=Math.max(0,state.hp-10);toast('Você acertou! O inimigo contra-atacou.')}if(state.hp===0){state.hp=45;player={x:36*T,y:28*T};state.cash=Math.max(0,state.cash-10);toast('Você foi socorrido na praça. Perdeu R$ 10.')}update();save(true)}else toast('Nenhum inimigo ao alcance. Investigue os locais suspeitos.')};
+document.querySelector('#skill').onclick=()=>{if(state.energy<20){toast('Energia insuficiente. Descanse!');return}state.energy-=20;if(state.friends.includes('Bruce')){state.clue++;toast('Bruce farejou um rastro! Pista '+state.clue+'/3')}else if(state.friends.includes('Zeus')){state.clue++;toast('Zeus percebeu uma presença oculta! Pista '+state.clue+'/3')}else toast('Sua percepção encontrou sinais de energia sombria. Procure Bruce e Zeus.');if(state.clue>=3){advance(Math.max(state.chapter,7));state.inventory.push('Fragmento de pista');toast('Você reuniu pistas suficientes!')}update();save(true)};
+document.querySelector('#bag').onclick=()=>open('Mochila e equipamentos',`<p>Arma: <b>${state.weapon}</b></p>${state.inventory.map(i=>`<div class="item">🎒 ${i}</div>`).join('')}<p>Dinheiro: <b>R$ ${state.cash}</b> · Nível ${state.level} · XP ${state.xp}/100</p><button id="buyPotion">COMPRAR POÇÃO — R$ 25</button>`);
+document.querySelector('#team').onclick=()=>open('Equipe e companheiros',companions.map(c=>`<div class="item"><b>${c.name}</b> · ${c.kind}<br>${c.desc}<br>Habilidade: ${c.skill}<br>${state.friends.includes(c.name)?'✅ Está com você':'Procure na Praça Central'}</div>`).join('')+npcs.filter(n=>n.name!=='Sarah').map(n=>`<div class="item"><b>${n.name}</b> · ${n.role}<br>${state.friends.includes(n.name)?'✅ Aliado':'Encontre pela cidade'}</div>`).join(''));
+document.querySelector('#phone').onclick=()=>open('Celular',`<div class="item">📱 ${state.hero} · nível ${state.level} · R$ ${state.cash}</div><div class="item">🕒 Dia ${state.day} · ${document.querySelector('#time').textContent}</div><div class="item">📖 Capítulo ${state.chapter+1}: ${missions[state.chapter]}</div><div class="row"><button id="rest">DESCANSAR</button><button id="save2">SALVAR JOGO</button></div>`);
+document.querySelector('#map').onclick=()=>open('Mapa de Fortaleza','<p><b>Região atual: Fortaleza, Ceará.</b></p>'+districts.map(d=>`<div class="item">📍 ${d}</div>`).join('')+'<p>Locais de interesse: Praça Central, Praia de Iracema, Candeia e esconderijos das sombras. Outras cidades serão expansões futuras.</p>');
+document.querySelector('#save').onclick=()=>save();
+document.querySelector('#modalContent').addEventListener('click',e=>{if(e.target.id==='save2'){save();close()}if(e.target.id==='rest'){state.hp=Math.min(100,state.hp+35);state.energy=100;state.minute=(state.minute+480)%1440;state.day++;state.jobDone=false;update();save(true);close();toast('Você descansou. Um novo dia começou!')}if(e.target.id==='buyPotion'){if(state.cash>=25){state.cash-=25;state.inventory.push('Poção de cura');state.hp=Math.min(100,state.hp+35);update();toast('Poção comprada e utilizada!');save(true)}else toast('Dinheiro insuficiente.')}}); 
+let pad=document.querySelector('#pad'),nub=document.querySelector('#nub'),active=false;
+function padMove(e){let r=pad.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,l=Math.hypot(dx,dy),m=34;if(l>m){dx=dx/l*m;dy=dy/l*m}move.x=dx/m;move.y=dy/m;nub.style.left=(r.width/2-21+dx)+'px';nub.style.top=(r.height/2-21+dy)+'px'}
+pad.addEventListener('pointerdown',e=>{active=true;pad.setPointerCapture(e.pointerId);padMove(e)});pad.addEventListener('pointermove',e=>{if(active)padMove(e)});function padEnd(){active=false;move={x:0,y:0};nub.style.left='31px';nub.style.top='31px'}pad.addEventListener('pointerup',padEnd);pad.addEventListener('pointercancel',padEnd);
+addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+function loop(t){let dt=Math.min((t-last)/1000,.05);last=t;if(document.querySelector('#menu').classList.contains('hidden')&&!modal){let x=move.x+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),y=move.y+(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0),l=Math.hypot(x,y);if(l>1){x/=l;y/=l}if(l>.05){player.x+=x*155*dt;player.y+=y*155*dt;state.energy=Math.max(0,state.energy-.01)}player.x=Math.max(T,Math.min((WW-1)*T,player.x));player.y=Math.max(9*T,Math.min((WH-1)*T,player.y));clock+=dt;if(clock>6){state.minute=(state.minute+1)%1440;clock=0;update()}}requestAnimationFrame(loop)}requestAnimationFrame(loop);requestAnimationFrame(draw);update();
+})();
+</script>
+</body></html>

@@ -1,26 +1,28 @@
 # Sarah e Elias — Novo Mundo RPG
 
-Jogo inicial 3D para Android usando Three.js + Capacitor.
+Pacote inicial jogável para Android, usando HTML5 Canvas e Capacitor, sem bibliotecas externas.
 
-## O que já funciona
-- Exploração 3D com controle por joystick touch e teclado
-- Escolha entre Sarah e Elias
-- Praça central, praia, Candeia e portal das sombras
-- Trabalho com pagamento de R$ 90 por turno
-- Dinheiro, vida, energia, XP e níveis
-- Criatura para combate
-- Relógio com passagem do tempo e ciclo dia/noite
-- Celular com status, rádio instrumental, descanso e salvar
-- Salvamento local no aparelho
+## Recursos desta versão
+- Escolha entre Sarah e Elias.
+- Exploração de um mapa fictício inspirado em Fortaleza.
+- Joystick touch e teclado.
+- NPCs, trabalho na Candeia e recompensa em dinheiro.
+- Bruce e Zeus como companheiros recrutáveis, com habilidades de farejamento/percepção.
+- Sistema inicial de combate, inimigos, XP, níveis, vida e energia.
+- Mochila, poção, celular, mapa, relógio e ciclo dia/noite.
+- Salvamento local no aparelho.
+- Primeiro arco de história com missões introdutórias.
 
-## Gerar APK pelo GitHub
-1. Crie um repositório vazio no GitHub.
-2. Envie todos os arquivos desta pasta para a raiz do repositório.
-3. Abra Actions e execute "Gerar APK Sarah e Elias RPG" ou faça um push na branch main.
-4. Quando terminar, abra a execução verde e baixe o Artifact `Sarah-e-Elias-Novo-Mundo-RPG-APK`.
-5. Extraia o ZIP baixado e instale `app-debug.apk` no Android.
+## Importante
+Esta é uma versão inicial jogável, não o jogo final completo. O primeiro arco contém missões introdutórias; os 300 capítulos, multiplayer online com servidor, outras cidades, interiores, animações avançadas, áudio e assets de grande porte ainda precisam ser desenvolvidos e testados. O APK produzido pelo workflow é um APK Android de depuração.
 
-## Observações
-Esta é a primeira versão jogável, com mapa 3D estilizado construído com formas geométricas. Fortaleza está representada por uma área fictícia inspirada na cidade, não por uma reprodução cartográfica oficial. Rio e São Paulo, carros, interiores completos, multiplayer, vozes e estações FM reais são expansões futuras.
-O rádio nesta versão toca uma pequena trilha eletrônica gerada no aparelho; não inclui transmissões FM ou músicas comerciais.
-A cena 3D carrega Three.js por CDN, portanto a primeira abertura precisa de internet.
+## Como atualizar seu repositório
+1. Extraia este ZIP.
+2. Envie para a raiz do repositório `Sarah-Elias-Novo-Mundo-RPG`.
+3. Substitua `www/index.html`, `package.json`, `capacitor.config.json`, `.github/workflows/build-apk.yml` e `README.md`.
+4. Faça commit na branch `main`.
+5. Abra a aba **Actions** e execute **Gerar APK Sarah e Elias RPG** (ou aguarde a execução automática após o push).
+6. Quando a execução terminar com sucesso, abra-a e baixe o artefato `Sarah-Elias-Novo-Mundo-APK`.
+7. Extraia o ZIP do artefato e instale `app-debug.apk` no Android.
+
+Se o GitHub apresentar falha no Actions, envie o texto do erro para corrigirmos.
